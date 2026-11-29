@@ -24,8 +24,11 @@ export function LearnerLayout() {
   const [coursesError, setCoursesError] = useState("");
 
   const activeView =
-    LEARNER_NAVIGATION.find((item) => PATHS[item.id] === location.pathname)?.id ||
-    "overview";
+    LEARNER_NAVIGATION.find(
+      (item) =>
+        PATHS[item.id] === location.pathname ||
+        (item.id === "courses" && location.pathname.startsWith("/learn/")),
+    )?.id || "overview";
 
   async function loadCourses() {
     if (coursesStatus === "loading") {
@@ -50,6 +53,14 @@ export function LearnerLayout() {
     navigate(PATHS[viewId] || PATHS.overview);
   }
 
+  function openCourse(courseId) {
+    if (courseId) navigate(`/learn/${courseId}`);
+  }
+
+  function exploreCatalogue() {
+    navigate("/courses");
+  }
+
   function handleLogout() {
     logout();
     navigate("/login", { replace: true, state: null });
@@ -69,8 +80,10 @@ export function LearnerLayout() {
           coursesError,
           coursesStatus,
           enrollments,
+          exploreCatalogue,
           loadCourses,
           navigateTo,
+          openCourse,
         }}
       />
     </AppShell>

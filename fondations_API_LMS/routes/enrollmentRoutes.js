@@ -11,6 +11,10 @@ const {
     getCourseProgress
 } = require("../controllers/courseProgressController");
 
+const {
+    getMyCourseLearning
+} = require("../controllers/myLearningController");
+
 const authenticate = require("../middlewares/authenticate");
 
 /**
@@ -114,6 +118,43 @@ router.get(
     "/courses/:courseId/progress",
     authenticate,
     getCourseProgress
+);
+
+/**
+ * @swagger
+ * /api/courses/{courseId}/my-learning:
+ *   get:
+ *     summary: Read my modules, resources and sequential locks for a course
+ *     description: >-
+ *       Requires an active or completed enrollment. Returns the published modules in order with a
+ *       server-computed status (completed, available or locked) and each resource's consulted flag.
+ *       Used by the learner player so locks are never decided in the browser.
+ *     tags:
+ *       - Progress
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: courseId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Course learning state with modules and resources.
+ *       '400':
+ *         description: Invalid course ID.
+ *       '401':
+ *         description: Missing, invalid, or expired Bearer token.
+ *       '403':
+ *         description: Active or completed enrollment required.
+ *       '500':
+ *         description: Internal server error.
+ */
+router.get(
+    "/courses/:courseId/my-learning",
+    authenticate,
+    getMyCourseLearning
 );
 
 module.exports = router;

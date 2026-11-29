@@ -46,6 +46,11 @@ describe("Learning progression", () => {
       .post(`/api/modules/${fixture.modules[index].id}/complete`)
       .set("Authorization", `Bearer ${fixture.token}`);
 
+  const myLearning = () =>
+    request(app)
+      .get(`/api/courses/${fixture.course.id}/my-learning`)
+      .set("Authorization", `Bearer ${fixture.token}`);
+
   const createQuiz = (isRequired) =>
     Quiz.create({
       moduleId: fixture.modules[0]._id,
@@ -83,6 +88,43 @@ describe("Learning progression", () => {
 
     expect(consultResponse.statusCode).toBe(401);
     expect(completionResponse.statusCode).toBe(401);
+  });
+
+  test("my-learning requires authentication and an enrollment", async () => {
+    expect(
+      (await request(app).get(`/api/courses/${fixture.course.id}/my-learning`))
+        .statusCode,
+    ).toBe(401);
+
+    await Enrollment.deleteOne({ learner: fixture.learner._id });
+    expect((await myLearning()).statusCode).toBe(403);
+  });
+
+  test("my-learning reports server-side locks and resource consultation", async () => {
+    const before = await myLearning();
+
+    expect(before.statusCode).toBe(200);
+    expect(before.body.data.modules.map((module) => module.status)).toEqual([
+      "available",
+      "locked",
+    ]);
+    expect(before.body.data.modules[0].resources[0]).toMatchObject({
+      id: fixture.resource.id,
+      consulted: false,
+    });
+    expect(before.body.data.progress.percentage).toBe(0);
+
+    expect((await consult()).statusCode).toBe(201);
+    expect((await complete()).statusCode).toBe(200);
+
+    const after = await myLearning();
+
+    expect(after.body.data.modules.map((module) => module.status)).toEqual([
+      "completed",
+      "available",
+    ]);
+    expect(after.body.data.modules[0].resources[0].consulted).toBe(true);
+    expect(after.body.data.modules[1]).toMatchObject({ status: "available" });
   });
 
   test.each(["cancelled", "completed"])(
