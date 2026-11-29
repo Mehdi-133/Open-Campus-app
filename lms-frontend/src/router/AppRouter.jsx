@@ -1,8 +1,13 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "../components/layout/AdminLayout.jsx";
 import { LearnerLayout } from "../components/layout/LearnerLayout.jsx";
+import { PublicLayout } from "../components/layout/PublicLayout.jsx";
+import { CatalogueScreen } from "../pages/CatalogueScreen.jsx";
+import { CourseDetailScreen } from "../pages/CourseDetailScreen.jsx";
 import { ForbiddenPage } from "../pages/ForbiddenPage.jsx";
+import { LearnRedirectScreen } from "../pages/LearnRedirectScreen.jsx";
 import { LoginPage } from "../pages/LoginPage.jsx";
+import { ModulePlayerScreen } from "../pages/ModulePlayerScreen.jsx";
 import { NotFoundPage } from "../pages/NotFoundPage.jsx";
 import { PlaceholderPage } from "../pages/PlaceholderPage.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
@@ -23,12 +28,22 @@ export function AppRouter() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/403" element={<ForbiddenPage />} />
 
+      <Route element={<PublicLayout />}>
+        <Route path="/courses" element={<CatalogueScreen />} />
+        <Route path="/courses/:courseId" element={<CourseDetailScreen />} />
+      </Route>
+
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleGuard allowedRoles={["learner"]} />}>
           <Route element={<LearnerLayout />}>
             <Route path="/dashboard" element={<LearnerDashboardScreen />} />
             <Route path="/learner/courses" element={<LearnerMyCoursesScreen />} />
             <Route path="/learner/profile" element={<LearnerProfileScreen />} />
+            <Route path="/learn/:courseId" element={<LearnRedirectScreen />} />
+            <Route
+              path="/learn/:courseId/modules/:moduleId"
+              element={<ModulePlayerScreen />}
+            />
           </Route>
         </Route>
 

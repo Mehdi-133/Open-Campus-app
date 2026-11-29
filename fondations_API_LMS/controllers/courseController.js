@@ -1,13 +1,16 @@
 const Course = require("../models/Course");
 const Enrollment = require("../models/Enrollment");
 const Module = require("../models/Module");
+const User = require("../models/User");
 
 const getCourses = async (req, res, next) => {
   try {
     const { category, level, keyword, sortBy } = req.query;
 
+    // The public catalogue exposes only published courses. Drafts and archived
+    // courses are private to their trainer (and to the admin inventory).
     const filter = {
-      status: "draft",
+      status: "published",
     };
 
     if (category) {
@@ -35,15 +38,33 @@ const getCourses = async (req, res, next) => {
       ];
     }
 
-    let sort = {
-      createdAt: -1,
-    };
+    if (sortBy === "popular") {
+      const courses = await Course.find(filter).lean();
+      const ranked = await Promise.all(
+        courses.map(async (course) => ({
+          ...course,
+          enrollmentCount: await Enrollment.countDocuments({
+            course: course._id,
+            status: "active",
+          }),
+        })),
+      );
+      ranked.sort(
+        (a, b) =>
+          b.enrollmentCount - a.enrollmentCount ||
+          new Date(b.createdAt) - new Date(a.createdAt),
+      );
 
-    if (sortBy === "publishedAt") {
-      sort = {
-        publishedAt: -1,
-      };
+      return res.status(200).json({
+        count: ranked.length,
+        data: ranked,
+      });
     }
+
+    const sort =
+      sortBy === "publishedAt"
+        ? { publishedAt: -1, createdAt: -1 }
+        : { createdAt: -1 };
 
     const courses = await Course.find(filter).sort(sort);
 
@@ -70,9 +91,33 @@ const getCourseById = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({
-      data: course,
-    });
+    // A visitor cannot call /courses/:id/modules (that route requires an
+    // enrollment), so the published programme is part of the public detail.
+    const modules = await Module.find({
+      course: course._id,
+      status: "published",
+    })
+      .sort({ order: 1 })
+      .select("_id title description order estimatedDuration status");
+
+    // A separate lookup keeps the course query mockable by the error-contract
+    // suite and avoids exposing the trainer's private account fields.
+    const trainer = course.trainer
+      ? await User.findById(course.trainer).select("name")
+      : null;
+
+    const data = course.toObject();
+    data.trainer = trainer ? { id: trainer._id, name: trainer.name } : null;
+    data.modules = modules.map((module) => ({
+      id: module._id,
+      title: module.title,
+      description: module.description,
+      order: module.order,
+      estimatedDuration: module.estimatedDuration,
+      status: module.status,
+    }));
+
+    res.status(200).json({ data });
   } catch (error) {
     next(error);
   }

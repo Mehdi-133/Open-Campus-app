@@ -22,7 +22,16 @@ function canReturnTo(role, pathname) {
     return false;
   }
 
+  // Public catalogue/detail routes are valid destinations for every certified role.
+  if (pathname === "/courses" || pathname.startsWith("/courses/")) {
+    return true;
+  }
+
   if (pathname === "/dashboard") {
+    return role === "learner";
+  }
+
+  if (pathname === "/learn" || pathname.startsWith("/learn/")) {
     return role === "learner";
   }
 

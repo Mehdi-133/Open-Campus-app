@@ -2,6 +2,7 @@ import { useOutletContext } from "react-router-dom";
 import { CoursesPage } from "../components/courses/CoursesPage.jsx";
 import { LearnerDashboard } from "../components/learner/LearnerDashboard.jsx";
 import { LearnerProfilePage } from "../components/learner/LearnerProfilePage.jsx";
+import { MyCoursesPage } from "../components/learning/MyCoursesPage.jsx";
 import { UsersPage } from "../components/users/UsersPage.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 
@@ -67,8 +68,15 @@ export function AdminCoursesScreen() {
 }
 
 export function LearnerDashboardScreen() {
-  const { coursesError, coursesStatus, enrollments, loadCourses, navigateTo } =
-    useOutletContext();
+  const {
+    coursesError,
+    coursesStatus,
+    enrollments,
+    exploreCatalogue,
+    loadCourses,
+    navigateTo,
+    openCourse,
+  } = useOutletContext();
   const { user } = useAuth();
 
   return (
@@ -76,30 +84,26 @@ export function LearnerDashboardScreen() {
       coursesError={coursesError}
       coursesStatus={coursesStatus}
       enrollments={enrollments}
+      onExplore={exploreCatalogue}
       onLoadCourses={loadCourses}
       onNavigate={navigateTo}
+      onOpenCourse={openCourse}
       user={user}
     />
   );
 }
 
 export function LearnerMyCoursesScreen() {
+  const { coursesError, coursesStatus, enrollments, loadCourses } =
+    useOutletContext();
+
   return (
-    <>
-      <div className="app-content__heading app-content__heading--section">
-        <h2>Mes cours</h2>
-      </div>
-      <section className="information-panel" aria-live="polite">
-        <span className="information-panel__icon" aria-hidden="true">i</span>
-        <div>
-          <h3>Vos cours confirmés apparaîtront ici</h3>
-          <p>
-            Cette vue présentera vos inscriptions et leur progression à partir de la
-            liste chargée depuis l’accueil.
-          </p>
-        </div>
-      </section>
-    </>
+    <MyCoursesPage
+      coursesError={coursesError}
+      coursesStatus={coursesStatus}
+      enrollments={enrollments}
+      onLoadCourses={loadCourses}
+    />
   );
 }
 

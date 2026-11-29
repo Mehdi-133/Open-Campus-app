@@ -28,6 +28,9 @@ const router = express.Router();
  * /api/courses:
  *   get:
  *     summary: Liste des cours publiés
+ *     description: >-
+ *       Public catalogue. Only published courses are returned. `sortBy=popular` orders courses by
+ *       their active enrollment count and adds an `enrollmentCount` field.
  *     tags:
  *       - Courses
  *     parameters:
@@ -57,8 +60,8 @@ const router = express.Router();
  *         name: sortBy
  *         schema:
  *           type: string
- *           enum: [createdAt, publishedAt]
- *         description: Trier les cours
+ *           enum: [createdAt, publishedAt, popular]
+ *         description: Trier les cours (popular = nombre d'inscriptions actives)
  *         example: publishedAt
  *
  *     responses:
@@ -425,7 +428,10 @@ router.get("/:courseId/resume", authenticate, resumeCourse);
  * @swagger
  * /api/courses/{id}:
  *   get:
- *     summary: Obtenir le détail d'un cours
+ *     summary: Obtenir le détail d'un cours publié
+ *     description: >-
+ *       Includes a trainer summary and the ordered published module programme, because the module
+ *       listing route itself requires an active enrollment.
  *     tags:
  *       - Courses
  *     parameters:
@@ -440,6 +446,26 @@ router.get("/:courseId/resume", authenticate, resumeCourse);
  *     responses:
  *       200:
  *         description: Détail du cours récupéré avec succès
+ *         content:
+ *           application/json:
+ *             example:
+ *               data:
+ *                 id: 68da12345678901234567890
+ *                 title: JavaScript Basics
+ *                 description: Learn JavaScript fundamentals
+ *                 objectives: [Understand variables]
+ *                 level: beginner
+ *                 category: Development
+ *                 estimatedDuration: 60
+ *                 status: published
+ *                 trainer: { id: 68da12345678901234567891, name: Ada Trainer }
+ *                 modules:
+ *                   - id: 68da12345678901234567892
+ *                     title: Introduction
+ *                     description: First lesson
+ *                     order: 1
+ *                     estimatedDuration: 10
+ *                     status: published
  *       400:
  *         description: ID du cours invalide
  *       404:

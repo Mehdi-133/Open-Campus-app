@@ -12,6 +12,11 @@ const USER_STATUS_TONES = {
   suspended: 'suspended',
 }
 
+function enrolledCourseId(enrollment) {
+  const course = enrollment?.course
+  return typeof course === 'object' ? course?._id || course?.id : course
+}
+
 function averageProgress(enrollments) {
   if (enrollments.length === 0) {
     return 0
@@ -49,7 +54,7 @@ function DashboardPanel({ action, children, onAction, tone }) {
   )
 }
 
-function CourseHero({ enrollment, onNavigate }) {
+function CourseHero({ enrollment, onNavigate, onOpenCourse }) {
   const progress = progressFor(enrollment)
   const course = enrollment.course
   const isDone = progress >= 100 || enrollment.status === 'completed'
@@ -72,18 +77,22 @@ function CourseHero({ enrollment, onNavigate }) {
       </div>
 
       <div className="course-hero__actions">
-        <button className="dashboard-primary" onClick={() => onNavigate('courses')} type="button">
-          Ouvrir mes cours
+        <button
+          className="dashboard-primary"
+          onClick={() => onOpenCourse(enrolledCourseId(enrollment))}
+          type="button"
+        >
+          Continuer le cours
         </button>
         <button className="dashboard-ghost" onClick={() => onNavigate('courses')} type="button">
-          Voir mon parcours
+          Voir mes cours
         </button>
       </div>
     </article>
   )
 }
 
-export function LearnerDashboard({ coursesError, coursesStatus, enrollments, onLoadCourses, onNavigate, user }) {
+export function LearnerDashboard({ coursesError, coursesStatus, enrollments, onExplore, onLoadCourses, onNavigate, onOpenCourse, user }) {
   const firstName = user.name?.trim().split(/\s+/)[0]
   const courseEnrollments = usableEnrollments(enrollments)
   const missingCourses = enrollments.length - courseEnrollments.length
@@ -168,7 +177,9 @@ export function LearnerDashboard({ coursesError, coursesStatus, enrollments, onL
           </DashboardPanel>
         ) : null}
 
-        {coursesStatus === 'success' && current ? <CourseHero enrollment={current} onNavigate={onNavigate} /> : null}
+        {coursesStatus === 'success' && current ? (
+          <CourseHero enrollment={current} onNavigate={onNavigate} onOpenCourse={onOpenCourse} />
+        ) : null}
 
         {coursesStatus === 'success' && courseEnrollments.length > 0 ? (
           <>
@@ -225,7 +236,11 @@ export function LearnerDashboard({ coursesError, coursesStatus, enrollments, onL
                         {course.category} · {labelFor(ENROLLMENT_STATUS_LABELS, enrollment.status)}
                       </p>
                       <ProgressBar value={progress} />
-                      <button className="course-tile__link" onClick={() => onNavigate('courses')} type="button">
+                      <button
+                        className="course-tile__link"
+                        onClick={() => onOpenCourse(enrolledCourseId(enrollment))}
+                        type="button"
+                      >
                         Continuer <span aria-hidden="true">→</span>
                       </button>
                     </article>
@@ -285,9 +300,17 @@ export function LearnerDashboard({ coursesError, coursesStatus, enrollments, onL
             <button className="section-link" onClick={onLoadCourses} type="button">
               Charger mes cours <span aria-hidden="true">→</span>
             </button>
+          ) : current ? (
+            <button
+              className="section-link"
+              onClick={() => onOpenCourse(enrolledCourseId(current))}
+              type="button"
+            >
+              Continuer ce cours <span aria-hidden="true">→</span>
+            </button>
           ) : (
-            <button className="section-link" onClick={() => onNavigate('courses')} type="button">
-              Ouvrir mes cours <span aria-hidden="true">→</span>
+            <button className="section-link" onClick={onExplore} type="button">
+              Explorer le catalogue <span aria-hidden="true">→</span>
             </button>
           )}
         </section>
