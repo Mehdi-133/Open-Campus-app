@@ -4,7 +4,7 @@ import {
   getCourseLearners,
   getLearnerProgress,
   getTrainerCourses,
-} from "../api/trainer/trainer.js";
+} from "../services/trainerService.js";
 import { useFetch } from "./useFetch.js";
 
 function useTrainerRequest(request, enabled, retryKey) {

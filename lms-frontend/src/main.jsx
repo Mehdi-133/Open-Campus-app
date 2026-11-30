@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { AuthProvider } from "./contexts/AuthContext.jsx";
+import { AuthProvider } from "./store/AuthContext.jsx";
 import "./index.css";
 import "./brief2.css";
 import "./trainer.css";

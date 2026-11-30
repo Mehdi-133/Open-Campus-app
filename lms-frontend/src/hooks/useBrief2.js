@@ -1,10 +1,10 @@
 import { useCallback } from "react";
-import { getCourseById, getCourses } from "../api/courses/courses.js";
+import { getCourseById, getCourses } from "../services/coursesService.js";
 import {
   getCourseResume,
   getMyLearning,
-} from "../api/learning/learning.js";
-import { getMyEnrollments } from "../api/enrollments/enrollments.js";
+} from "../services/learningService.js";
+import { getMyEnrollments } from "../services/enrollmentsService.js";
 import { useFetch } from "./useFetch.js";
 
 // Each hook memoizes its request so useFetch can depend on one stable function

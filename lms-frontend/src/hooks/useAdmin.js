@@ -1,12 +1,12 @@
-import { ApiError } from "../api/client.js";
+import { ApiError } from "../services/client.js";
 
 import {
   getAdminUsers,
   createAdminUser,
   updateAdminUser,
-} from "../api/admin/adminUsers.js";
+} from "../services/adminUsersService.js";
 
-import { getAdminCourses } from "../api/admin/adminCourses.js";
+import { getAdminCourses } from "../services/adminCoursesService.js";
 
 export function useAdmin(session, onUnauthorized) {
   function checkAdminAccess() {

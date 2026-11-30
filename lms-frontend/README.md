@@ -55,6 +55,19 @@ Aucun secret ne doit être placé dans `.env` côté frontend : seules les varia
 
 `ProtectedRoute` puis `RoleGuard` sont des routes sans chemin qui rendent `<Outlet />`. Les layouts exposent données et actions par `useOutletContext()` ; les écrans restent présentationnels. Les URL dynamiques survivent au rechargement.
 
+## Structure du code
+
+| Dossier | Responsabilité |
+| --- | --- |
+| `src/routes/` | `AppRouter`, gardes partagées et un dossier par domaine (`auth/`, `public/`, `learner/`, `admin/`, `trainer/`, `shared/`). Chaque domaine contient son assemblage de `<Route>` et ses écrans dans `pages/`. |
+| `src/store/` | `AuthContext` et le hook `useAuth` (contexte React uniquement ; aucun store externe). |
+| `src/services/` | Client Axios partagé et adaptateurs d’endpoints par domaine. Aucune logique d’affichage. |
+| `src/hooks/` | `useFetch` et hooks domaine qui mémorisent les requêtes et gèrent retry/abort. |
+| `src/components/` | Composants de présentation regroupés par fonction, sans appel HTTP direct. |
+| `src/utils/` | Fonctions pures de validation et de formatage. |
+
+Cette organisation garde les décisions de route près des écrans qu’elles rendent, tout en laissant les services et le store réutilisables par tous les domaines.
+
 ## Contextes et hooks
 
 | Élément | Responsabilité |
