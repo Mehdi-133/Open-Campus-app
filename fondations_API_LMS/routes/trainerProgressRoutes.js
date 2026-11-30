@@ -8,6 +8,7 @@ const { getTrainerStats } = require("../controllers/trainerStatsController")
 
 const {
     getMyCourses,
+    getCourseBuilder,
     getCourseLearners,
     getLearnerProgress
 } = require("../controllers/trainerProgressController");
@@ -49,6 +50,46 @@ router.get("/courses",
     authenticate,
     authorize(roles.TRAINER),
     getMyCourses
+);
+
+/**
+ * @swagger
+ * /api/trainer/courses/{courseId}/builder:
+ *   get:
+ *     summary: Load a trainer's course builder
+ *     description: >-
+ *       Requires course ownership. Returns the trainer's course details and every module, including
+ *       drafts, with their ordered resources. Missing or unowned courses return 404.
+ *     tags:
+ *       - Trainer
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: courseId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB ObjectId.
+ *     responses:
+ *       '200':
+ *         description: Returns message and data with course, courseId and ordered modules.
+ *       '400':
+ *         description: Invalid course ID.
+ *       '401':
+ *         description: Missing, invalid, or expired Bearer token.
+ *       '403':
+ *         description: Trainer role required.
+ *       '404':
+ *         description: Course not found or not owned by the trainer.
+ *       '500':
+ *         description: Internal server error.
+ */
+router.get(
+    "/courses/:courseId/builder",
+    authenticate,
+    authorize(roles.TRAINER),
+    getCourseBuilder
 );
 
 /**

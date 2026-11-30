@@ -1,5 +1,6 @@
 const {
     getTrainerCourses,
+    getCourseBuilder: getBuilderByCourse,
     getCourseLearners: getLearnersByCourse,
     getLearnerCourseProgress
 } = require("../services/trainerProgressService");
@@ -15,6 +16,22 @@ const getMyCourses = async (req, res, next) => {
         res.status(200).json({
             message: "Cours du formateur récupérés avec succès",
             data: courses
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const getCourseBuilder = async (req, res, next) => {
+    try {
+        const builder = await getBuilderByCourse(
+            req.params.courseId,
+            req.user.id
+        );
+
+        res.status(200).json({
+            message: "Programme du cours récupéré avec succès",
+            data: builder
         });
     } catch (error) {
         next(error);
@@ -57,6 +74,7 @@ const getLearnerProgress = async ( req, res, next) => {
 
 module.exports = {
     getMyCourses,
+    getCourseBuilder,
     getCourseLearners,
     getLearnerProgress
 };
