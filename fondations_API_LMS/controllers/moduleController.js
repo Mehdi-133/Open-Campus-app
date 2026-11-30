@@ -1,5 +1,6 @@
 const Module = require("../models/Module");
 const Course = require("../models/Course");
+const { assertCourseOwnership } = require("../services/courseOwnership");
 
 const getModulesByCourse = async (req, res, next) => {
     try {
@@ -26,6 +27,12 @@ const createModule = async (req, res, next) => {
             estimatedDuration,
             status
         } = req.body;
+
+        await assertCourseOwnership(
+            req.params.courseId,
+            req.user.id,
+            "add modules to this course"
+        );
 
         // Vérifier si le titre existe déjà dans ce course
         const existingModule = await Module.findOne({
@@ -76,6 +83,20 @@ const updateModule = async (req, res, next) => {
     try {
         const { title, description, order, estimatedDuration, status } = req.body;
 
+        const existingModule = await Module.findById(req.params.moduleId);
+        if (!existingModule) {
+            return res.status(404).json({
+                status: 404,
+                message: "Module introuvable"
+            });
+        }
+
+        await assertCourseOwnership(
+            existingModule.course,
+            req.user.id,
+            "update this module"
+        );
+
         const module = await Module.findByIdAndUpdate(
             req.params.moduleId,
             {
@@ -111,9 +132,7 @@ const updateModule = async (req, res, next) => {
 
 const deleteModule = async (req, res, next) => {
     try {
-        const module = await Module.findByIdAndDelete(
-            req.params.moduleId
-        );
+        const module = await Module.findById(req.params.moduleId);
 
         if (!module) {
             return res.status(404).json({
@@ -121,6 +140,14 @@ const deleteModule = async (req, res, next) => {
                 message: "Module introuvable"
             });
         }
+
+        await assertCourseOwnership(
+            module.course,
+            req.user.id,
+            "delete this module"
+        );
+
+        await module.deleteOne();
 
         res.status(200).json({
             message: "Module supprimé avec succès"

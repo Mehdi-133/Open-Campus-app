@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "../components/layout/AdminLayout.jsx";
 import { LearnerLayout } from "../components/layout/LearnerLayout.jsx";
 import { PublicLayout } from "../components/layout/PublicLayout.jsx";
+import { TrainerLayout } from "../components/layout/TrainerLayout.jsx";
 import { CatalogueScreen } from "../pages/CatalogueScreen.jsx";
 import { CourseDetailScreen } from "../pages/CourseDetailScreen.jsx";
 import { ForbiddenPage } from "../pages/ForbiddenPage.jsx";
@@ -9,7 +10,9 @@ import { LearnRedirectScreen } from "../pages/LearnRedirectScreen.jsx";
 import { LoginPage } from "../pages/LoginPage.jsx";
 import { ModulePlayerScreen } from "../pages/ModulePlayerScreen.jsx";
 import { NotFoundPage } from "../pages/NotFoundPage.jsx";
-import { PlaceholderPage } from "../pages/PlaceholderPage.jsx";
+import { TrainerBuilderScreen } from "../pages/TrainerBuilderScreen.jsx";
+import { TrainerCoursesScreen } from "../pages/TrainerCoursesScreen.jsx";
+import { TrainerLearnersScreen } from "../pages/TrainerLearnersScreen.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { RoleGuard } from "./RoleGuard.jsx";
 import {
@@ -57,9 +60,20 @@ export function AppRouter() {
 
         <Route element={<RoleGuard allowedRoles={["trainer"]} />}>
           <Route
-            path="/trainer/courses"
-            element={<PlaceholderPage title="Espace formateur — Mes cours" />}
+            path="/trainer"
+            element={<Navigate to="/trainer/courses" replace />}
           />
+          <Route element={<TrainerLayout />}>
+            <Route path="/trainer/courses" element={<TrainerCoursesScreen />} />
+            <Route
+              path="/trainer/courses/:courseId/builder"
+              element={<TrainerBuilderScreen />}
+            />
+            <Route
+              path="/trainer/courses/:courseId/learners"
+              element={<TrainerLearnersScreen />}
+            />
+          </Route>
         </Route>
       </Route>
 

@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import "./index.css";
 import "./brief2.css";
+import "./trainer.css";
 import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(

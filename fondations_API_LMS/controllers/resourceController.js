@@ -2,6 +2,7 @@ const Resource = require("../models/Resource");
 const Module = require("../models/Module");
 const Course = require("../models/Course");
 const ResourceProgress = require("../models/ResourceProgress");
+const { assertCourseOwnership } = require("../services/courseOwnership");
 const { unlink, readFile } = require("fs/promises");
 const { uploadResourceSchema } = require("../validators/resourceValidator");
 
@@ -28,6 +29,12 @@ const createResource = async (req, res, next) => {
       error.statusCode = 404;
       return next(error);
     }
+
+    await assertCourseOwnership(
+      module.course,
+      req.user.id,
+      "add resources to this course"
+    );
 
     const { type, url, order } = req.body;
     const resource = await Resource.create({
@@ -141,6 +148,19 @@ const updateResource = async (req, res, next) => {
       return next(error);
     }
 
+    const module = await Module.findById(resource.module);
+    if (!module) {
+      const error = new Error("Module not found");
+      error.statusCode = 404;
+      return next(error);
+    }
+
+    await assertCourseOwnership(
+      module.course,
+      req.user.id,
+      "update this resource"
+    );
+
     const { type, url, order } = req.body;
     resource.type = type;
     resource.url = url;
@@ -168,6 +188,19 @@ const deleteResource = async (req, res, next) => {
       error.statusCode = 404;
       return next(error);
     }
+
+    const module = await Module.findById(resource.module);
+    if (!module) {
+      const error = new Error("Module not found");
+      error.statusCode = 404;
+      return next(error);
+    }
+
+    await assertCourseOwnership(
+      module.course,
+      req.user.id,
+      "delete this resource"
+    );
 
     const hasProgress = await ResourceProgress.exists({ resource: resource._id });
     if (hasProgress) {

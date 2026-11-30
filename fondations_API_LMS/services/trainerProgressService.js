@@ -27,6 +27,64 @@ const getTrainerCourses = async(trainerId, status) =>{
 
 };
 
+const getCourseBuilder = async (courseId, trainerId) => {
+    const course = await Course.findOne({
+        _id: courseId,
+        trainer: trainerId
+    });
+
+    if (!course) {
+        const error = new Error("Cours introuvable ou non autorisé");
+        error.status = 404;
+        throw error;
+    }
+
+    const modules = await Module.find({ course: course._id }).sort({ order: 1 });
+    const resources = await Resource.find({
+        module: { $in: modules.map(module => module._id) }
+    }).sort({ order: 1 });
+
+    const resourcesByModule = new Map();
+    for (const resource of resources) {
+        const moduleId = resource.module.toString();
+        if (!resourcesByModule.has(moduleId)) {
+            resourcesByModule.set(moduleId, []);
+        }
+        resourcesByModule.get(moduleId).push({
+            id: resource._id,
+            type: resource.type,
+            url: resource.url,
+            order: resource.order,
+            originalName: resource.originalName || null,
+            size: resource.size ?? null
+        });
+    }
+
+    return {
+        courseId: course._id,
+        course: {
+            id: course._id,
+            title: course.title,
+            description: course.description,
+            objectives: course.objectives,
+            level: course.level,
+            category: course.category,
+            estimatedDuration: course.estimatedDuration,
+            status: course.status,
+            publishedAt: course.publishedAt
+        },
+        modules: modules.map(module => ({
+            id: module._id,
+            title: module.title,
+            description: module.description,
+            order: module.order,
+            estimatedDuration: module.estimatedDuration,
+            status: module.status,
+            resources: resourcesByModule.get(module._id.toString()) || []
+        }))
+    };
+};
+
 const getCourseLearners = async (courseId, trainerId) => {
     const course = await Course.findOne({
         _id: courseId,
@@ -134,6 +192,7 @@ const getLearnerCourseProgress = async(courseId, learnerId, trainerId) => {
 
 module.exports = {
     getTrainerCourses,
+    getCourseBuilder,
     getCourseLearners,
     getLearnerCourseProgress
 };

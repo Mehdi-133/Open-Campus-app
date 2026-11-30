@@ -9,3 +9,7 @@ export const LEARNER_NAVIGATION = [
   { id: 'courses', label: 'Mes cours', icon: 'courses' },
   { id: 'profile', label: 'Mon profil', icon: 'profile' },
 ]
+
+export const TRAINER_NAVIGATION = [
+  { id: 'courses', label: 'Mes cours', icon: 'courses' },
+]
