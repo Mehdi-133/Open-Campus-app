@@ -65,11 +65,9 @@ export function LoginForm({ onSubmit }) {
   return (
     <form className="login-form" noValidate onSubmit={handleSubmit}>
       <div className="login-form__heading">
-        <p className="eyebrow">CONNEXION</p>
-        <h1>Bon retour.</h1>
-        <p>Connectez-vous pour accéder à votre espace.</p>
+        <h1>Bienvenue sur Open Campus</h1>
+        <p>Connectez-vous pour accéder à votre espace d’apprentissage.</p>
       </div>
-
       <FormField
         autoComplete="username"
         error={errors.email}

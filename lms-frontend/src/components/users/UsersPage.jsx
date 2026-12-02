@@ -13,7 +13,7 @@ const FORBIDDEN = 'forbidden'
 
 export function UsersLoading() {
   return (
-    <div className="users-page__state" role="status">
+    <div className="users-page__state oc-notice" role="status">
       <span className="users-page__spinner" aria-hidden="true" />
       <div>
         <h3>Chargement de la liste…</h3>
@@ -25,7 +25,7 @@ export function UsersLoading() {
 
 export function UsersEmpty() {
   return (
-    <div className="users-page__state">
+    <div className="users-page__state oc-notice">
       <h3>Aucun utilisateur à afficher</h3>
       <p>Le serveur n’a renvoyé aucun compte pour cette liste.</p>
     </div>
@@ -34,19 +34,19 @@ export function UsersEmpty() {
 
 export function UsersError({ message, onRetry }) {
   return (
-    <div className="users-page__state users-page__state--error" role="alert">
+    <div className="users-page__state users-page__state--error oc-notice oc-notice--error" role="alert">
       <div>
         <h3>Le chargement a échoué</h3>
         <p>{message}</p>
       </div>
-      <button className="users-page__retry" onClick={onRetry} type="button">Réessayer</button>
+      <button className="users-page__retry oc-action" onClick={onRetry} type="button">Réessayer</button>
     </div>
   )
 }
 
 export function UsersForbidden() {
   return (
-    <div className="users-page__state users-page__state--error" role="alert">
+    <div className="users-page__state users-page__state--error oc-notice oc-notice--error" role="alert">
       <div>
         <h3>Accès refusé</h3>
         <p>Le serveur a refusé cette demande. Votre session reste active.</p>
@@ -214,7 +214,7 @@ export function UsersPage({ onCreateUser, onLoadUsers, onUpdateUser }) {
 
   return (
     <section className="users-page" aria-label="Gestion des utilisateurs">
-      <div className="users-page__toolbar">
+      <div className="users-page__toolbar oc-card">
         <div className="users-page__intro">
           <p className="eyebrow">COMPTES DE LA PLATEFORME</p>
           <p className="users-page__description">
@@ -339,12 +339,12 @@ export function UsersPage({ onCreateUser, onLoadUsers, onUpdateUser }) {
                 />
               </div>
             ) : (
-              <div className="users-page__state">
+              <div className="users-page__state oc-notice">
                 <div>
                   <h3>Aucun compte ne correspond aux filtres</h3>
                   <p>Modifiez le rôle ou le statut, ou réinitialisez les filtres.</p>
                 </div>
-                <button className="users-page__retry" onClick={handleResetFilters} type="button">
+                <button className="users-page__retry oc-action" onClick={handleResetFilters} type="button">
                   Réinitialiser les filtres
                 </button>
               </div>

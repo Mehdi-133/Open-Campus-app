@@ -1,5 +1,4 @@
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { BrandLogo } from "../common/BrandLogo.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 
 const HOME_BY_ROLE = {
@@ -11,6 +10,7 @@ const HOME_BY_ROLE = {
 export function PublicLayout() {
   const { isAuthenticated, logout, user } = useAuth();
   const navigate = useNavigate();
+  const displayName = user?.name || user?.email || ""
 
   function handleLogout() {
     logout();
@@ -18,12 +18,19 @@ export function PublicLayout() {
   }
 
   return (
-    <div className="public-shell">
-      <header className="public-header">
-        <Link className="public-header__brand" to="/courses">
-          <BrandLogo />
+    <div className="public-shell oc-app-window">
+      <header className="public-header oc-app-top">
+        <Link className="public-header__brand oc-brand" to="/courses">
+          <strong>OPEN <span>CAMPUS</span></strong>
         </Link>
-        <nav className="public-header__nav" aria-label="Navigation publique">
+        <span className="oc-search-look">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
+          Explorez votre espace d’apprentissage
+        </span>
+        <nav className="public-header__nav oc-nav" aria-label="Navigation publique">
           <Link to="/courses">Catalogue</Link>
           {isAuthenticated ? (
             <Link to={HOME_BY_ROLE[user?.role] || "/dashboard"}>Mon espace</Link>
@@ -32,9 +39,8 @@ export function PublicLayout() {
         <div className="public-header__account">
           {isAuthenticated ? (
             <>
-              <span className="public-header__identity">
-                {user?.name || user?.email}
-              </span>
+              <span className="oc-avatar" aria-hidden="true">{displayName.slice(0, 2).toUpperCase()}</span>
+              <span className="public-header__identity oc-identity">{displayName}</span>
               <button className="public-header__button" onClick={handleLogout} type="button">
                 Se déconnecter
               </button>
@@ -46,7 +52,7 @@ export function PublicLayout() {
           )}
         </div>
       </header>
-      <main className="public-main">
+      <main className="public-main oc-main">
         <Outlet />
       </main>
     </div>

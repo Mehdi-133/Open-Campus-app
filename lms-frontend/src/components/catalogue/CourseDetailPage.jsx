@@ -130,11 +130,19 @@ export function CourseDetailPage({
 
   return (
     <div className="course-detail">
+      <header className="oc-screen-head">
+        <div>
+          <h1>Fiche du cours</h1>
+          <p>Un parcours publié, consultable avant votre inscription.</p>
+        </div>
+        <span className="oc-badge">COURS / 04</span>
+      </header>
+
       <Link className="detail-back" to="/courses">
         ← Retour au catalogue
       </Link>
 
-      <section className="detail-hero">
+      <section className="detail-hero oc-hero">
         <div className="detail-hero__copy">
           <p className="eyebrow">
             COURS PUBLIÉ · {labelFor(LEVEL_LABELS, course.level).toUpperCase()}
@@ -164,8 +172,8 @@ export function CourseDetailPage({
         </aside>
       </section>
 
-      <div className="detail-columns">
-        <section className="detail-card">
+      <div className="detail-columns oc-content-grid">
+        <section className="detail-card oc-card">
           <p className="eyebrow">VOTRE PARCOURS</p>
           <h2>Programme du cours</h2>
           {program.length === 0 ? (
@@ -190,7 +198,7 @@ export function CourseDetailPage({
           )}
         </section>
 
-        <aside className="detail-card">
+        <aside className="detail-card oc-card">
           <p className="eyebrow">OBJECTIFS</p>
           <h2>Ce que vous allez apprendre</h2>
           {objectives.length === 0 ? (

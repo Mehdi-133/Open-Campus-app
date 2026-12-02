@@ -32,7 +32,7 @@ function ModuleLink({ courseId, module }) {
 
   if (module.status === "locked") {
     return (
-      <span aria-disabled="true" className="player-module player-module--locked">
+      <span aria-disabled="true" className="player-module player-module--locked oc-list-row">
         <span className="player-module__order" aria-hidden="true">
           {String(module.order ?? "").padStart(2, "0")}
         </span>
@@ -46,7 +46,7 @@ function ModuleLink({ courseId, module }) {
   }
 
   return (
-    <Link className="player-module" to={to}>
+    <Link className="player-module oc-list-row" to={to}>
       <span className="player-module__order" aria-hidden="true">
         {String(module.order ?? "").padStart(2, "0")}
       </span>
@@ -121,8 +121,8 @@ export function ModulePlayer({
   const percentage = Number(progress?.percentage) || 0;
 
   return (
-    <div className="player-layout">
-      <aside className="player-sidebar" aria-label="Modules du cours">
+    <div className="player-layout oc-content-grid">
+      <aside className="player-sidebar oc-card" aria-label="Modules du cours">
         <div className="player-sidebar__header">
           <p className="eyebrow">VOTRE PARCOURS</p>
           <strong>{percentage} % terminé</strong>
@@ -139,22 +139,28 @@ export function ModulePlayer({
       </aside>
 
       <section className="player-content">
-        <article className="player-header">
-          <p className="eyebrow">
-            MODULE {String(module.order ?? "").padStart(2, "0")} ·{" "}
-            {MODULE_STATUS_LABELS[module.status] || module.status}
-          </p>
-          <h1>{module.title}</h1>
-          <p>{module.description}</p>
-          <p className="player-header__meta">
-            {module.estimatedDuration ? `${module.estimatedDuration} min estimées` : "Durée non renseignée"}
-            {" · "}
-            {module.resources.length} ressource{module.resources.length > 1 ? "s" : ""}
-          </p>
+        <article className="player-header oc-hero">
+          <div>
+            <span className="oc-overline">
+              MODULE {String(module.order ?? "").padStart(2, "0")} ·{" "}
+              {MODULE_STATUS_LABELS[module.status] || module.status}
+            </span>
+            <h1>{module.title}</h1>
+            <p>{module.description}</p>
+            <p className="player-header__meta">
+              {module.estimatedDuration ? `${module.estimatedDuration} min estimées` : "Durée non renseignée"}
+              {" · "}
+              {module.resources.length} ressource{module.resources.length > 1 ? "s" : ""}
+            </p>
+          </div>
+          <div className="player-ring oc-ring" aria-hidden="true">
+            {percentage}%
+            <small>PROGRESSION</small>
+          </div>
         </article>
 
         {isLocked ? (
-          <div className="player-notice" role="status">
+          <div className="player-notice oc-notice" role="status">
             <h2>Ce module est verrouillé</h2>
             <p>
               Le serveur impose un parcours séquentiel : terminez le module
@@ -163,7 +169,7 @@ export function ModulePlayer({
           </div>
         ) : null}
 
-        <section className="player-card" aria-labelledby="player-resources-title">
+        <section className="player-card oc-card" aria-labelledby="player-resources-title">
           <div className="player-card__heading">
             <div>
               <p className="eyebrow">RESSOURCES</p>
@@ -183,7 +189,7 @@ export function ModulePlayer({
                 const title = resource.originalName || RESOURCE_LABELS[resource.type] || "Ressource";
 
                 return (
-                  <li className="player-resource" key={resource.id}>
+                  <li className="player-resource oc-list-row" key={resource.id}>
                     <div>
                       <span className="player-resource__type">
                         {RESOURCE_LABELS[resource.type] || "Document"}
@@ -226,7 +232,7 @@ export function ModulePlayer({
         <section className="player-actions" aria-live="polite">
           {isLocked ? null : isCompleted ? (
             <>
-              <div className="player-notice player-notice--success" role="status">
+              <div className="player-notice player-notice--success oc-notice" role="status">
                 <h2>Module terminé</h2>
                 <p>Votre progression est enregistrée sur le serveur.</p>
               </div>
