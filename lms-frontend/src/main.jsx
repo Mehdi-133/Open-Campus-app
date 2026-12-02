@@ -6,6 +6,7 @@ import "./index.css";
 import "./brief2.css";
 import "./trainer.css";
 import App from "./App.jsx";
+import "./ui-polish.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

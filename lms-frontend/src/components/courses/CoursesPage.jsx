@@ -11,7 +11,7 @@ const FORBIDDEN = 'forbidden'
 
 export function CoursesLoading() {
   return (
-    <div className="users-page__state" role="status">
+    <div className="users-page__state oc-notice" role="status">
       <span className="users-page__spinner" aria-hidden="true" />
       <div>
         <h3>Chargement du catalogue...</h3>
@@ -23,7 +23,7 @@ export function CoursesLoading() {
 
 export function CoursesEmpty() {
   return (
-    <div className="users-page__state">
+    <div className="users-page__state oc-notice">
       <div>
         <h3>Aucun cours à afficher</h3>
         <p>Le serveur n’a renvoyé aucun cours, quel que soit son statut.</p>
@@ -34,19 +34,19 @@ export function CoursesEmpty() {
 
 export function CoursesError({ message, onRetry }) {
   return (
-    <div className="users-page__state users-page__state--error" role="alert">
+    <div className="users-page__state users-page__state--error oc-notice oc-notice--error" role="alert">
       <div>
         <h3>Le chargement a échoué</h3>
         <p>{message}</p>
       </div>
-      <button className="users-page__retry" onClick={onRetry} type="button">Réessayer</button>
+      <button className="users-page__retry oc-action" onClick={onRetry} type="button">Réessayer</button>
     </div>
   )
 }
 
 export function CoursesForbidden() {
   return (
-    <div className="users-page__state users-page__state--error" role="alert">
+    <div className="users-page__state users-page__state--error oc-notice oc-notice--error" role="alert">
       <div>
         <h3>Accès refusé</h3>
         <p>Le serveur a refusé cette demande. Votre session reste active.</p>
@@ -106,7 +106,7 @@ export function CoursesPage({ onLoadCourses }) {
 
   return (
     <section className="courses-page" aria-label="Catalogue administrateur des cours">
-      <div className="courses-page__toolbar">
+      <div className="courses-page__toolbar oc-card">
         <div className="courses-page__intro">
           <p className="eyebrow">CATALOGUE COMPLET</p>
           <p className="courses-page__description">
@@ -162,13 +162,13 @@ export function CoursesPage({ onLoadCourses }) {
             {filteredCourses.length > 0 ? (
               <CourseList courses={filteredCourses} />
             ) : (
-              <div className="users-page__state">
+              <div className="users-page__state oc-notice">
                 <div>
                   <h3>Aucun cours pour cette combinaison</h3>
                   <p>Aucun cours ne correspond à la catégorie et au statut sélectionnés.</p>
                 </div>
                 <button
-                  className="users-page__retry"
+                  className="users-page__retry oc-action"
                   onClick={resetFilters}
                   type="button"
                 >

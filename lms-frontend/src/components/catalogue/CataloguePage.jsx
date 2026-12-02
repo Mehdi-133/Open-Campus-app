@@ -13,15 +13,15 @@ function artTone(index) {
 
 function CourseCard({ course, index }) {
   return (
-    <article className="catalogue-card">
-      <div className={`catalogue-card__art catalogue-card__art--${artTone(index)}`} aria-hidden="true">
+    <article className="catalogue-card oc-course">
+      <div className={`catalogue-card__art oc-course-art oc-course-art--${artTone(index)}`} aria-hidden="true">
         <svg viewBox="0 0 48 48" focusable="false">
           <path d="M8 18 24 9l16 9-16 9-16-9Z" />
           <path d="M14 22v10c6 5 14 5 20 0V22" />
           <path d="M40 18v11" />
         </svg>
       </div>
-      <div className="catalogue-card__body">
+      <div className="catalogue-card__body oc-course-copy">
         <div className="catalogue-card__badges">
           <span className="status-badge status-badge--published">Publié</span>
           <span className="status-badge status-badge--neutral">
@@ -46,8 +46,9 @@ function CourseCard({ course, index }) {
             </div>
           ) : null}
         </dl>
-        <Link className="catalogue-card__link" to={`/courses/${course.id}`}>
-          Voir le cours <span aria-hidden="true">→</span>
+        <div className="oc-track" aria-hidden="true"><span style={{ width: "0%" }} /></div>
+        <Link className="catalogue-card__link oc-action oc-action--secondary" to={`/courses/${course.id}`}>
+          Voir le cours
         </Link>
       </div>
     </article>
@@ -76,18 +77,17 @@ export function CataloguePage({
 
   return (
     <div className="catalogue-page">
-      <section className="catalogue-hero">
-        <p className="eyebrow">OPEN CAMPUS · CATALOGUE</p>
-        <h1>Trouvez votre prochain apprentissage.</h1>
-        <p>
-          Découvrez les cours publiés, comparez leur programme et inscrivez-vous
-          depuis la fiche du cours.
-        </p>
-      </section>
+      <header className="oc-screen-head">
+        <div>
+          <h1>Découvrez votre prochain apprentissage.</h1>
+          <p>Les cours publiés, filtrés localement, puis ouverts depuis leur fiche détaillée.</p>
+        </div>
+        <span className="oc-badge">CATALOGUE / 03</span>
+      </header>
 
-      <section className="catalogue-filters" aria-label="Filtrer les cours">
-        <form onSubmit={(event) => event.preventDefault()} role="search">
-          <label className="form-field">
+      <section className="catalogue-filters oc-card" aria-label="Filtrer les cours">
+        <form className="oc-form-grid" onSubmit={(event) => event.preventDefault()} role="search">
+          <label className="oc-field form-field">
             <span>Rechercher</span>
             <input
               onChange={(event) => onFilterChange("keyword", event.target.value)}
@@ -96,7 +96,7 @@ export function CataloguePage({
               value={filters.keyword}
             />
           </label>
-          <label className="form-field">
+          <label className="oc-field form-field">
             <span>Niveau</span>
             <select
               onChange={(event) => onFilterChange("level", event.target.value)}
@@ -108,7 +108,7 @@ export function CataloguePage({
               ))}
             </select>
           </label>
-          <label className="form-field">
+          <label className="oc-field form-field">
             <span>Catégorie</span>
             <select
               onChange={(event) => onFilterChange("category", event.target.value)}
@@ -120,7 +120,7 @@ export function CataloguePage({
               ))}
             </select>
           </label>
-          <label className="form-field">
+          <label className="oc-field form-field">
             <span>Ordre</span>
             <select
               onChange={(event) => onFilterChange("sortBy", event.target.value)}
@@ -141,7 +141,7 @@ export function CataloguePage({
                 : "Catalogue non chargé"}
           </p>
           {hasFilters ? (
-            <button className="catalogue-reset" onClick={onReset} type="button">
+            <button className="catalogue-reset oc-action oc-action--secondary" onClick={onReset} type="button">
               Réinitialiser les filtres
             </button>
           ) : null}
@@ -150,14 +150,14 @@ export function CataloguePage({
 
       <section aria-live="polite" className="catalogue-results">
         {status === "loading" ? (
-          <div className="catalogue-state" role="status">
+          <div className="catalogue-state oc-notice" role="status">
             <span className="catalogue-spinner" aria-hidden="true" />
             <p>Les cours publiés sont demandés au serveur…</p>
           </div>
         ) : null}
 
         {status === "error" ? (
-          <div className="catalogue-state catalogue-state--error" role="alert">
+          <div className="catalogue-state catalogue-state--error oc-notice oc-notice--error" role="alert">
             <h2>Le catalogue n’a pas pu être chargé</h2>
             <p>{error?.message || "Une erreur inattendue est survenue."}</p>
             <button className="catalogue-action" onClick={onRetry} type="button">
@@ -167,7 +167,7 @@ export function CataloguePage({
         ) : null}
 
         {status === "success" && courses.length === 0 ? (
-          <div className="catalogue-state">
+          <div className="catalogue-state oc-notice">
             <h2>Aucun cours publié</h2>
             <p>
               {hasFilters
@@ -178,7 +178,7 @@ export function CataloguePage({
         ) : null}
 
         {status === "success" && courses.length > 0 ? (
-          <div className="catalogue-grid">
+          <div className="catalogue-grid oc-course-grid">
             {courses.map((course, index) => (
               <CourseCard course={course} index={index} key={course.id} />
             ))}

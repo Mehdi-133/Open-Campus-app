@@ -1,13 +1,3 @@
-function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" focusable="false">
-        <path d="m4 13 12-7 12 7-12 7-12-7Zm5 3v6c4 3 10 3 14 0v-6l-7 4-7-4Zm18-1v7" />
-      </svg>
-    </span>
-  )
-}
-
 const navigationIcons = {
   home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-6h6v6" /></>,
   users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>,
@@ -17,7 +7,7 @@ const navigationIcons = {
 
 function NavigationIcon({ name }) {
   return (
-    <svg className="app-navigation__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {navigationIcons[name] || navigationIcons.home}
     </svg>
   )
@@ -26,50 +16,63 @@ function NavigationIcon({ name }) {
 export function AppShell({ activeView, navigation, onLogout, onNavigate, roleLabel, user, children }) {
   const currentPage = navigation.find((item) => item.id === activeView) || navigation[0]
   const displayName = user.name || user.email
+  const initials = displayName.slice(0, 2).toUpperCase()
 
   return (
-    <div className="app-shell">
-      <aside className="app-sidebar">
-        <div className="app-brand"><BrandMark /><span>Open Campus</span></div>
-        <p className="app-sidebar__label">WORKSPACE</p>
-        <nav className="app-navigation" aria-label="Navigation principale">
-          {navigation.map((item) => (
-            <button
-              aria-current={item.id === currentPage.id ? 'page' : undefined}
-              className={`app-navigation__item${item.id === currentPage.id ? ' is-active' : ''}`}
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              type="button"
-            >
-              <NavigationIcon name={item.icon} />
-              {item.label}
-            </button>
-          ))}
-        </nav>
-        <div className="app-sidebar__note">Apprendre, à votre rythme.</div>
-      </aside>
+    <div className="app-shell oc-app-window">
+      <header className="app-header oc-app-top">
+        <span className="oc-search-look">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
+          Explorez votre espace d’apprentissage
+        </span>
+        <span className="oc-avatar" aria-hidden="true">{initials}</span>
+        <span className="oc-identity">
+          <strong>{displayName}</strong>
+          <span className="oc-muted">/ {roleLabel}</span>
+        </span>
+        <button className="logout-button oc-logout" onClick={onLogout} type="button">
+          Se déconnecter
+        </button>
+      </header>
 
-      <div className="app-main">
-        <header className="app-header">
-          <div className="app-header__title">
-            <span className="app-header__context">{roleLabel} / Espace de travail</span>
-            <h1>{currentPage.label}</h1>
+      <div className="oc-workspace">
+        <aside className="app-sidebar oc-sidebar">
+          <strong className="app-sidebar__brand oc-brand">OPEN <span>CAMPUS</span></strong>
+          <span className="oc-workspace-label">WORKSPACE</span>
+          <nav className="app-navigation oc-nav" aria-label="Navigation principale">
+            {navigation.map((item) => (
+              <button
+                aria-current={item.id === currentPage.id ? 'page' : undefined}
+                className={`app-navigation__item oc-nav__item${item.id === currentPage.id ? ' is-active' : ''}`}
+                key={item.id}
+                onClick={() => onNavigate(item.id)}
+                type="button"
+              >
+                <NavigationIcon name={item.icon} />
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <div className="oc-sidebar-foot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="m3 9 9-5 9 5-9 5-9-5Z" />
+              <path d="M7 12v5c3 3 7 3 10 0v-5M21 9v6" />
+            </svg>
+            <span>Faites de la place<br />à votre prochaine idée.</span>
           </div>
-          <span className="app-header__pill">Espace de travail</span>
-          <div className="account-actions">
-            <div className="account-chip" role="group" aria-label={`Compte ${displayName} — ${roleLabel}`}>
-              <span className="account-chip__avatar" aria-hidden="true">
-                {displayName.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="account-chip__identity">
-                <strong>{displayName}</strong>
-                <span>{roleLabel}</span>
-              </span>
+        </aside>
+
+        <main className="app-content oc-main">
+          <div className="oc-screen-head">
+            <div>
+              <h1>{currentPage.label}</h1>
+              <p>{roleLabel} / Espace de travail</p>
             </div>
-            <button className="logout-button" onClick={onLogout} type="button">Se déconnecter</button>
+            <span className="oc-badge">ESPACE · {currentPage.id.slice(0, 2).toUpperCase()}</span>
           </div>
-        </header>
-        <main className="app-content">
           {children}
         </main>
       </div>
