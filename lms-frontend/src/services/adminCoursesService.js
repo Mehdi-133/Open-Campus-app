@@ -1,4 +1,4 @@
-import { ApiError, instance, toApiError } from "./client.js";
+import { ApiError, instance, requireSession, toApiError } from "./client.js";
 
 function readCourseSummary(course) {
   if (
@@ -23,15 +23,10 @@ function readCourseSummary(course) {
 
 // GET /api/admin/courses -> { count, data } with public summaries only.
 export async function getAdminCourses(token, signal) {
-  if (!token) {
-    throw new ApiError("Session expirée. Reconnectez-vous.", 401);
-  }
+  requireSession(token, "Session expirée. Reconnectez-vous.");
 
   try {
-    const response = await instance.get("/admin/courses", {
-      headers: { Authorization: `Bearer ${token}` },
-      signal,
-    });
+    const response = await instance.get("/admin/courses", { signal });
     const payload = response?.data;
 
     if (!payload || !Array.isArray(payload.data)) {

@@ -1,4 +1,4 @@
-import { ApiError, instance, toApiError } from "./client.js";
+import { ApiError, instance, requireSession, toApiError } from "./client.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -8,16 +8,10 @@ function normalizeId(value) {
   return value?.id || value?._id || null;
 }
 
-function authConfig(token, signal, extra = {}) {
-  if (!token) {
-    throw new ApiError("Vous devez être connecté pour continuer.", 401);
-  }
-
-  return {
-    headers: { Authorization: `Bearer ${token}`, ...extra.headers },
-    signal,
-    ...extra,
-  };
+// The request interceptor injects the session token; no header here.
+function sessionConfig(token, signal) {
+  requireSession(token);
+  return { signal };
 }
 
 function requireRecord(value, message) {
@@ -114,7 +108,7 @@ export async function getTrainerCourses(token, status, signal) {
     const params = status && status !== "all" ? { status } : {};
     const response = await instance.get("/trainer/courses", {
       params,
-      ...authConfig(token, signal),
+      ...sessionConfig(token, signal),
     });
     const data = response?.data?.data;
 
@@ -134,7 +128,7 @@ export async function createCourse(token, values, signal) {
     const response = await instance.post(
       "/courses",
       coursePayload(values),
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const course = response?.data?.data;
 
@@ -153,7 +147,7 @@ export async function updateCourse(token, courseId, values, signal) {
     const response = await instance.put(
       `/courses/${encodeURIComponent(courseId)}`,
       coursePayload(values),
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     return {
@@ -175,7 +169,7 @@ export async function changeCourseStatus(token, courseId, status, signal) {
     const response = await instance.patch(
       `/courses/${encodeURIComponent(courseId)}/${status}`,
       undefined,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     return {
@@ -192,7 +186,7 @@ export async function getCourseBuilder(token, courseId, signal) {
   try {
     const response = await instance.get(
       `/trainer/courses/${encodeURIComponent(courseId)}/builder`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const data = response?.data?.data;
 
@@ -219,7 +213,7 @@ export async function createModule(token, courseId, values, signal) {
     const response = await instance.post(
       `/courses/${encodeURIComponent(courseId)}/modules`,
       modulePayload(values),
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     return {
@@ -236,7 +230,7 @@ export async function updateModule(token, moduleId, values, signal) {
     const response = await instance.put(
       `/courses/modules/${encodeURIComponent(moduleId)}`,
       modulePayload(values),
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     return {
@@ -252,7 +246,7 @@ export async function deleteModule(token, moduleId, signal) {
   try {
     const response = await instance.delete(
       `/courses/modules/${encodeURIComponent(moduleId)}`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     if (!response?.data?.message) {
@@ -274,7 +268,7 @@ export async function createResource(token, moduleId, values, signal) {
         url: values.url.trim(),
         order: Number(values.order),
       },
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     return {
@@ -297,7 +291,7 @@ export async function uploadResourceFile(token, moduleId, file, order, signal) {
     const response = await instance.post(
       `/modules/${encodeURIComponent(moduleId)}/resources/upload`,
       formData,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     return {
@@ -313,7 +307,7 @@ export async function deleteResource(token, moduleId, resourceId, signal) {
   try {
     const response = await instance.delete(
       `/modules/${encodeURIComponent(moduleId)}/resources/${encodeURIComponent(resourceId)}`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     if (!response?.data?.message) {
@@ -331,7 +325,7 @@ export async function getCourseLearners(token, courseId, signal) {
   try {
     const response = await instance.get(
       `/trainer/courses/${encodeURIComponent(courseId)}/learners`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const data = response?.data?.data;
 
@@ -349,7 +343,7 @@ export async function getLearnerProgress(token, courseId, learnerId, signal) {
   try {
     const response = await instance.get(
       `/trainer/courses/${encodeURIComponent(courseId)}/learners/${encodeURIComponent(learnerId)}/progress`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const data = response?.data?.data;
 

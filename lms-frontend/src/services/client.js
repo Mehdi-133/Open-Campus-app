@@ -20,6 +20,17 @@ export class ApiError extends Error {
   }
 }
 
+// The request interceptor attaches the stored token. This guard only exists to
+// fail fast, with a readable message, when there is no session at all.
+export function requireSession(
+  token,
+  message = "Vous devez être connecté pour continuer.",
+) {
+  if (!token) {
+    throw new ApiError(message, 401);
+  }
+}
+
 export function getStoredToken() {
   try {
     return localStorage.getItem(TOKEN_STORAGE_KEY);
