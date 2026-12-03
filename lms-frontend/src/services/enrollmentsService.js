@@ -1,16 +1,11 @@
-import { ApiError, instance, toApiError } from "./client.js";
+import { ApiError, instance, requireSession, toApiError } from "./client.js";
 
 // GET /api/enrollments/me returns a bare array whose course field is populated.
 export async function getMyEnrollments(token, signal) {
-  if (!token) {
-    throw new ApiError("Vous devez être connecté pour charger vos cours.", 401);
-  }
+  requireSession(token, "Vous devez être connecté pour charger vos cours.");
 
   try {
-    const response = await instance.get("/enrollments/me", {
-      headers: { Authorization: `Bearer ${token}` },
-      signal,
-    });
+    const response = await instance.get("/enrollments/me", { signal });
     const enrollments = response?.data;
 
     if (!Array.isArray(enrollments)) {

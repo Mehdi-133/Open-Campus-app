@@ -1,18 +1,13 @@
-import { ApiError, instance, toApiError } from "./client.js";
+import { ApiError, instance, requireSession, toApiError } from "./client.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function authConfig(token, signal) {
-  if (!token) {
-    throw new ApiError("Vous devez être connecté pour continuer.", 401);
-  }
-
-  return {
-    headers: { Authorization: `Bearer ${token}` },
-    signal,
-  };
+// The request interceptor injects the session token; no header here.
+function sessionConfig(token, signal) {
+  requireSession(token);
+  return { signal };
 }
 
 function normalizeId(value) {
@@ -26,7 +21,7 @@ export async function enrollInCourse(token, courseId, signal) {
     const response = await instance.post(
       `/courses/${encodeURIComponent(courseId)}/enroll`,
       undefined,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const enrollment = response?.data?.enrollment;
 
@@ -45,7 +40,7 @@ export async function getCourseResume(token, courseId, signal) {
   try {
     const response = await instance.get(
       `/courses/${encodeURIComponent(courseId)}/resume`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const data = response?.data?.data;
 
@@ -64,7 +59,7 @@ export async function getMyLearning(token, courseId, signal) {
   try {
     const response = await instance.get(
       `/courses/${encodeURIComponent(courseId)}/my-learning`,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
     const data = response?.data?.data;
 
@@ -107,7 +102,7 @@ export async function markResourceAsConsulted(token, resourceId, signal) {
     const response = await instance.post(
       `/modules/${encodeURIComponent(resourceId)}/consult`,
       undefined,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     // 200 (already consulted) and 201 (new) both confirm the server state.
@@ -128,7 +123,7 @@ export async function completeModule(token, moduleId, signal) {
     const response = await instance.post(
       `/modules/${encodeURIComponent(moduleId)}/complete`,
       undefined,
-      authConfig(token, signal),
+      sessionConfig(token, signal),
     );
 
     if (!isRecord(response?.data)) {
