@@ -5,16 +5,18 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(
   "",
 );
 
-// Only the session token is persisted. The certified user profile always comes
-// from GET /auth/me and is never written to browser storage.
+const GENERIC_ERROR_MESSAGE = "La requête a échoué.";
+
 export const TOKEN_STORAGE_KEY = "lms.auth.token";
 
 export class ApiError extends Error {
-  constructor(message, status = 0, errors = []) {
+  constructor(message, status = 0, errors = [], config = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.errors = errors;
+    // Kept so the 401 handler can tell a failed login from an expired session.
+    this.config = config;
   }
 }
 
@@ -47,7 +49,6 @@ export const instance = axios.create({
   timeout: 10000,
 });
 
-// Endpoints that must never receive a session token.
 const PUBLIC_ENDPOINTS = ["/auth/login"];
 
 instance.interceptors.request.use(
@@ -57,8 +58,6 @@ instance.interceptors.request.use(
       config.url?.includes(path),
     );
 
-    // A public endpoint must stay anonymous, and an explicit token
-    // (e.g. the one just returned by login) wins over a stale stored one.
     if (!isPublic && !config.headers.Authorization && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -79,6 +78,7 @@ export function toApiError(error, fallbackMessage) {
       data?.message || fallbackMessage,
       status,
       Array.isArray(data?.errors) ? data.errors : [],
+      error.config,
     );
   }
 
@@ -86,3 +86,31 @@ export function toApiError(error, fallbackMessage) {
     "Connexion impossible. Vérifiez votre connexion et réessayez.",
   );
 }
+
+// The transport layer owns the token; the app layer decides where to navigate.
+// This callback keeps the interceptor free of React dependencies.
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+instance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const apiError = toApiError(error, GENERIC_ERROR_MESSAGE);
+
+    // A 401 on a protected request ends the session. A 401 on /auth/login is a
+    // form error and must not purge an unrelated session. A 403 keeps the
+    // session: the screens render their own "Accès refusé" state.
+    if (
+      apiError.status === 401 &&
+      !apiError.config?.url?.includes("/auth/login")
+    ) {
+      clearStoredToken();
+      unauthorizedHandler?.();
+    }
+
+    return Promise.reject(apiError);
+  },
+);

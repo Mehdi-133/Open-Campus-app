@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import {
   clearStoredToken,
   getStoredToken,
-  instance,
+  setUnauthorizedHandler,
   storeToken,
 } from "../services/client.js";
 import { getCurrentUser, login as loginRequest } from "../services/authService.js";
@@ -57,25 +57,15 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // Any 401 on a protected request ends the session. A failed login (401 on
-  // /auth/login) is a form error and must not purge an unrelated session.
+  // 401 purging lives in the Axios layer now. React only owns what it can do:
+  // clear the in-memory session and return to the login screen.
   useEffect(() => {
-    const interceptor = instance.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (
-          error?.response?.status === 401 &&
-          !error.config?.url?.includes("/auth/login")
-        ) {
-          clearStoredToken();
-          setSession(null);
-          navigate("/login", { replace: true, state: null });
-        }
-        return Promise.reject(error);
-      },
-    );
+    setUnauthorizedHandler(() => {
+      setSession(null);
+      navigate("/login", { replace: true, state: null });
+    });
 
-    return () => instance.interceptors.response.eject(interceptor);
+    return () => setUnauthorizedHandler(null);
   }, [navigate]);
 
   const login = useCallback(async (credentials) => {
