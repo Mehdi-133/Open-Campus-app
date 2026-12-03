@@ -44,16 +44,25 @@ export function clearStoredToken() {
 
 export const instance = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 10000,
 });
+
+// Endpoints that must never receive a session token.
+const PUBLIC_ENDPOINTS = ["/auth/login"];
 
 instance.interceptors.request.use(
   (config) => {
     const token = getStoredToken();
-    // An explicit token (e.g. the one just returned by login) wins over a
-    // possibly stale token left in storage.
-    if (!config.headers.Authorization && token) {
+    const isPublic = PUBLIC_ENDPOINTS.some((path) =>
+      config.url?.includes(path),
+    );
+
+    // A public endpoint must stay anonymous, and an explicit token
+    // (e.g. the one just returned by login) wins over a stale stored one.
+    if (!isPublic && !config.headers.Authorization && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
   (error) => Promise.reject(error),

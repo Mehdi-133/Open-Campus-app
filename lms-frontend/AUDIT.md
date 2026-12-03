@@ -79,3 +79,55 @@ grep -rc "useState(" src | grep -v ':0'
 grep -rn "instance\.\(get\|post\|put\|patch\|delete\)(" src/services
 grep -rn "retryKey\|Retry" src/routes
 ```
+
+## 8. Organisation cible (OCF-93)
+
+### Arborescence
+
+```
+src/
+  app/            configuration globale de l'application
+    store.js        configureStore (auth + ui), DevTools
+    hooks.js        useAppDispatch / useAppSelector
+    queryClient.js  staleTime, gcTime, retry
+    queryKeys.js    fabrique de clés, jamais de clé en dur
+  features/
+    auth/           authSlice.js · selectors.js · thunks.js
+    catalogue/      hooks.js (liste, détail, prefetch)
+    learner/        hooks.js (inscriptions, progression)
+    trainer/        hooks.js (cours, builder, apprenants)
+    admin/          hooks.js (utilisateurs, cours)
+  components/      UI partagée sans logique métier (AppShell, FormField…)
+  routes/          inchangé : déjà organisé par domaine depuis Brief 2
+  services/        inchangé : adaptateurs HTTP purs
+  utils/           inchangé : fonctions pures
+  test/            setup.js · testUtils.jsx
+  mocks/           handlers.js · server.js
+```
+
+`features/` regroupe par **domaine métier** ce que le type de fichier dispersait auparavant : un hook, un slice et un sélecteur du même domaine vivent ensemble. `services/` reste séparé car il parle à un système externe (§1, question OCF-93).
+
+### Propriété des états
+
+La règle est définie en §6 et reste la référence unique :
+
+- `useState` local pour ce qu'un seul composant utilise ;
+- Redux pour la session, le rôle et l'interface partagée ;
+- TanStack Query pour toute donnée provenant du serveur.
+
+Conséquence directe : aucun tableau de cours, d'inscriptions ou d'utilisateurs ne sera ajouté au store.
+
+### Conventions de nommage
+
+| Élément | Règle | Exemple |
+|---|---|---|
+| Hook de feature | `use` + nom métier | `useMyEnrollments` |
+| Slice | nom + `Slice.js` | `authSlice.js` |
+| Sélecteur | `select` + valeur | `selectIsAuthenticated` |
+| Thunk | verbe + nom + `Thunk` | `bootstrapSessionThunk` |
+| Clé de cache | fabrique `queryKeys.domaine.action(args)` | `queryKeys.enrollments.me()` |
+| Handler MSW | `handlers.<domaine>.<verbe>` | `handlers.enrollments.list` |
+
+### Migration progressive
+
+Aucun déplacement de masse. Les dossiers `app/` et `features/` sont créés **au moment où la feature concernée est migrée** ; les anciens fichiers restent jusqu'à leur ticket. Après chaque étape : `npm run lint` et `npm run build` doivent passer. C'est la condition de non-régression.
